@@ -111,7 +111,7 @@ const Team = () => {
                 }
 
                 // Combine JSON data with backend users
-                const combinedData = [...teamData, ...backendUsers];
+                const combinedData = [...backendUsers];
                 // console.log('Combined data length:', combinedData.length);
                 // console.log('JSON data length:', teamData.length);
                 // console.log('Backend users length:', backendUsers.length);
