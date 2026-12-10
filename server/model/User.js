@@ -77,6 +77,18 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   },
+
+  subCategory: {
+    type: String,
+    trim: true,
+    default: ""
+  },
+
+  subCategoryRank: {
+    type: Number,
+    default: null
+  },
+
   // Determines display order (e.g. on the /team page). Lower rank is shown first.
   // Auto-assigned in creation order when not explicitly set, so users added earlier
   // keep coming first unless an admin manually re-ranks them.

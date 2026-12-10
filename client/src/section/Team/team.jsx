@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
 import TeamCard from "../../component/TeamCard/Card";
 import styles from "./styles/team.module.scss";
-import teamData from "../../../public/data/member.json";
-import GradientText from "../../component/Core/TextStyle";
 import apiService from "../../services/apiService";
 
 const Team = () => {
@@ -70,95 +68,88 @@ const Team = () => {
     const [allMembers, setAllMembers] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // Fetch users from backend and merge with JSON data
+    const [error, setError] = useState("");
+
     useEffect(() => {
         const fetchTeamData = async () => {
             try {
                 setLoading(true);
-                
-                // Fetch users from backend (only active users with type and designation)
+                setError("");
                 const response = await apiService.request('/team-members?limit=100');
-                
                 const data = await response.json();
-                // console.log('Backend team members response:', data);
-                // console.log('Number of users from backend:', data.users?.length || 0);
-                
-                let backendUsers = [];
-                if (data.success && data.users) {
-                    // Transform backend users to match the expected format
-                    // Don't filter here - let's see what we get and transform what we can
-                    backendUsers = data.users.map(user => {
-                        // console.log('Processing user:', user.name, {
-                        //     hasType: !!user.type,
-                        //     hasDesignation: !!user.designation,
-                        //     isActive: user.isActive
-                        // });
-                        
-                        return {
-                            id: user._id,
-                            name: user.name,
-                            role: user.designation || user.type || 'Member', // Fallback to type or 'Member'
-                            img: user.photo || 'https://via.placeholder.com/150', // Fallback image
-                            type: user.type || 'Other', // Fallback to 'Other'
-                            rank: user.rank ?? null,
-                            extra: {
-                                linkedin: user.extra?.linkedin || "",
-                                github: user.extra?.github || "",
-                                designation: user.designation || user.type || 'Member'
-                            }
-                        };
-                    });
+                if (!response.ok || !data.success || !Array.isArray(data.users)) {
+                    throw new Error("Unable to load team members");
                 }
-
-                // Combine JSON data with backend users
-                const combinedData = [...backendUsers];
-                // console.log('Combined data length:', combinedData.length);
-                // console.log('JSON data length:', teamData.length);
-                // console.log('Backend users length:', backendUsers.length);
-                
-                // Remove duplicates based on name (prioritize backend data)
-                const uniqueMembers = combinedData.reduce((acc, current) => {
-                    const existingIndex = acc.findIndex(item => 
-                        item.name.toLowerCase() === current.name.toLowerCase()
-                    );
-                    
-                    if (existingIndex >= 0) {
-                        // If backend user (has _id), replace the JSON entry
-                        if (typeof current.id === 'string' && current.id.length === 24) {
-                            console.log('Replacing JSON entry with backend user:', current.name);
-                            acc[existingIndex] = current;
-                        }
-                    } else {
-                        acc.push(current);
+                setAllMembers(data.users.filter(Boolean).map(user => ({
+                    id: user._id,
+                    name: user.name,
+                    role: user.designation || user.type || 'Member',
+                    img: user.photo || 'https://via.placeholder.com/150',
+                    type: user.type || 'Other',
+                    rank: user.rank ?? null,
+                    subCategory: typeof user.subCategory === 'string' ? user.subCategory.trim() : '',
+                    subCategoryRank: Number.isFinite(user.subCategoryRank) ? user.subCategoryRank : Infinity,
+                    extra: {
+                        linkedin: user.extra?.linkedin || "",
+                        github: user.extra?.github || "",
+                        designation: user.designation || user.type || 'Member'
                     }
-                    
-                    return acc;
-                }, []);
-
-                // console.log('Final unique members length:', uniqueMembers.length);
-                setAllMembers(uniqueMembers);
+                })));
             } catch (error) {
                 console.error('Error fetching team data:', error);
-                // Fallback to JSON data only
-                setAllMembers(teamData);
+                setAllMembers([]);
+                setError("Unable to load team members. Please try again later.");
             } finally {
                 setLoading(false);
             }
         };
-
         fetchTeamData();
     }, []);
 
+    function sortMembers(a, b) {
+        if (a.type === "Faculty") {
+            if (a.rank != null && b.rank != null) return a.rank - b.rank;
+            if (a.rank != null) return -1;
+            if (b.rank != null) return 1;
+        }
+        const [ai, ae] = getDesignationOrder(a.extra?.designation || a.role || "", a.type);
+        const [bi, be] = getDesignationOrder(b.extra?.designation || b.role || "", b.type);
+        return ai - bi || Number(be) - Number(ae);
+    }
+
+    function getSubsections(members) {
+        const groups = new Map();
+        for (const member of members) {
+            const key = member.subCategory.toLowerCase();
+            if (!groups.has(key)) {
+                groups.set(key, { key, title: member.subCategory, rank: Infinity, members: [] });
+            }
+            const group = groups.get(key);
+            group.rank = Math.min(group.rank, member.subCategoryRank);
+            group.members.push(member);
+        }
+        return [...groups.values()].sort((a, b) => {
+            if (!a.key && b.key) return 1;
+            if (a.key && !b.key) return -1;
+            return a.rank - b.rank || 0;
+        });
+    }
+
     // Group members by type
     const groupedMembers = allMembers.reduce((acc, member) => {
-        const { type } = member;
+        const isChairperson = member.type === "Faculty" && (
+            /^chairperson(?:\s*,|\s+|$)/i.test(member.extra?.designation?.trim() || "") ||
+            member.subCategory.toLowerCase() === "chairperson"
+        );
+        const type = isChairperson ? "Chairperson" : member.type;
+        const displayMember = isChairperson ? { ...member, subCategory: "" } : member;
         if (!acc[type]) acc[type] = [];
-        acc[type].push(member);
+        acc[type].push(displayMember);
         return acc;
     }, {});
 
     // Define the order for displaying team sections (Advisor first - Director NIT Durgapur)
-    const typeOrder = ['Advisor', 'Faculty', 'Student Council', 'Student Volunteers', 'Mentor'];
+    const typeOrder = ['Advisor', 'Chairperson', 'Faculty', 'Student Council', 'Student Volunteers', 'Mentor'];
     
     // Get ordered types (predefined order first, then any remaining types)
     const orderedTypes = [
@@ -193,6 +184,9 @@ const Team = () => {
             </h2>
 
 
+            {error && <p role="alert">{error}</p>}
+            {!error && allMembers.length === 0 && <p>No team members available.</p>}
+
             {/* Filter buttons */}
             {showFilters && (
                 <div className={styles.filterButtons}>
@@ -219,34 +213,18 @@ const Team = () => {
                                 color: "transparent",
                             }}>{type}</span>
                         </h3>
-                        <div className={styles.teamGrid}>
-                                                        {groupedMembers[type]
-                                                            .slice() // avoid mutating original
-                                                            .sort((a, b) => {
-                                                                // Faculty ranks are deliberately curated by admins, so honor them
-                                                                // directly instead of the designation-keyword heuristic below,
-                                                                // which is tuned for Student Council/Volunteer role names and
-                                                                // otherwise misreads "Website Coordinator"-style faculty titles.
-                                                                if (type === "Faculty") {
-                                                                    if (a.rank != null && b.rank != null) return a.rank - b.rank;
-                                                                    if (a.rank != null && b.rank == null) return -1;
-                                                                    if (a.rank == null && b.rank != null) return 1;
-                                                                }
-
-                                                                const [aIdx, aExact] = getDesignationOrder(a.extra?.designation || a.role || "", a.type || "");
-                                                                const [bIdx, bExact] = getDesignationOrder(b.extra?.designation || b.role || "", b.type || "");
-                                                                // Exact matches always come before keyword matches at the same index
-                                                                if (aIdx === bIdx) {
-                                                                    if (aExact && !bExact) return -1;
-                                                                    if (!aExact && bExact) return 1;
-                                                                    return 0;
-                                                                }
-                                                                return aIdx - bIdx;
-                                                            })
-                                                            .map((member) => (
-                                                                <TeamCard key={member.id} member={member} />
-                                                        ))}
-                        </div>
+                        {getSubsections(groupedMembers[type]).map(group => (
+                            <div key={group.key} className={group.title ? styles.subSection : undefined}>
+                                {group.title && (
+                                    <h4 className={styles.subSectionTitle}>{group.title}</h4>
+                                )}
+                                <div className={styles.teamGrid}>
+                                    {group.members.slice().sort(sortMembers).map(member => (
+                                        <TeamCard key={member.id} member={member} />
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 )
             ))}
