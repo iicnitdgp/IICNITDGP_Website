@@ -19,7 +19,7 @@ const Home = () => {
       <div style={{ textAlign: "center", marginTop: "5rem" }}>
         <InnovationIdea />
       </div>
-      <UpcomingEvent id="upcoming" />
+      {/* <UpcomingEvent id="upcoming" /> */}
       <About id="about" />
       <Activity id="activity" />
       <Testimonial />

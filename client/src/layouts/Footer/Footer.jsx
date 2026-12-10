@@ -95,9 +95,9 @@ const Footer = () => {
       </motion.div>
 
       {/* VPN Notice */}
-      <div className={styles.vpnNotice}>
+      {/* <div className={styles.vpnNotice}>
         ⚠️ If the website is not working properly, please try using a VPN service.
-      </div>
+      </div> */}
 
       {/* Copyright Section */}
       <div className={styles.footerCopyright}>
