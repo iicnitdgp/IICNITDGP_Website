@@ -44,11 +44,11 @@ const About = () => {
               initial={{ opacity: 0, x: 50 }}
               transition={{ type: "spring", stiffness: 100, duration: 0.5 }}
             >
-              <h1>Institution's <span style={{
+              <h1>Innovation & <span style={{
                 background: "var(--primary)",
                 WebkitBackgroundClip: "text",
                 color: "transparent",
-              }}>Innovation</span> Council 
+              }}>Incubation</span> Cell 
               </h1>
             </motion.div>
 

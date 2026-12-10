@@ -82,12 +82,18 @@ function Hero() {
           <AnimatedBox direction="left">
             <div className={styles.largeContent}>
               <p>
-                INSTITUTION'S INNOVATION COUNCIL
-                <div className={styles.largeContent_naming}>Innovation &<span style={{
+                Innovation & 
+                <span style={{
                   background: "var(--primary)",
                   WebkitBackgroundClip: "text",
                   color: "transparent",
-                }}> Incubation</span> Cell</div>
+                }}> Incubation </span>
+                 Cell
+                {/* <div className={styles.largeContent_naming}>Innovation &<span style={{
+                  background: "var(--primary)",
+                  WebkitBackgroundClip: "text",
+                  color: "transparent",
+                }}> Incubation</span> Cell</div> */}
                 <span
                   className={styles.dynamicText}
                   style={{
