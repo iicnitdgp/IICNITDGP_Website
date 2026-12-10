@@ -54,7 +54,7 @@ const Footer = () => {
 
         {/* Column 2 */}
         <div className={styles.footerColumn}>
-          <h3><GradientText text={"President"} /></h3>
+          <h3><GradientText text={"Chairperson"} /></h3>
           <p className={styles.footerText}>Prof. Hirok Chaudhuri</p>
           <p className={styles.footerText}>IIC NIT Durgapur</p>
           <p className={styles.footerText}>Email : <a href="mailto:hchaudhuri.phy@nitdgp.ac.in" style={{ color: "var(--primary)", textDecoration: "none" }}>hchaudhuri.phy@nitdgp.ac.in</a></p>

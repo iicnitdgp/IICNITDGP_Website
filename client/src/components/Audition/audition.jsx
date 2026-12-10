@@ -222,7 +222,7 @@ const Audition = () => {
                 color: "transparent",
               }}
             >
-              INNOVATION CLUB
+              IIC
             </span>
           </p>
           <p className={styles.subtitle}>

@@ -1,291 +1,369 @@
 .teamMember {
-    border-radius: 10px;
-    text-align: center;
-    color: white;
-    height: 23.5vw;
-    z-index: 0;
-    width: 20vw;
-    cursor: pointer;
-    margin-bottom: 4vw;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-  }
+  border-radius: 10px;
+  text-align: center;
+  color: white;
+  min-height: 23.5vw;
+  height: auto;
+  z-index: 0;
+  width: 20vw;
+  cursor: pointer;
+  margin-bottom: 4vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
 
 .roleText {
   font-size: 0.85rem;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.4;
   color: var(--secondary-text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip;
+  overflow: visible;
+  text-align: center;
+  padding: 0 5px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-  .teamMemberImg {
-    width: fit-content;
-    border-radius: 10px 10px 0 0;
-    width: 100%;
-    height: 100%;
-  }
-  
-  .ImgDiv{
-    height: 82%;
-    width: 100%;
-    background-color: #aeaeae;
-    border-radius: 10px 10px 0 0;
-    overflow: hidden;
-  }
-  .ImgDiv span{
-    margin-left: 0;
-  }
-  .teamMemberInfo {
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  
+.teamMemberImg {
+  border-radius: 10px 10px 0 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ImgDiv {
+  height: 19.27vw;
+  width: 100%;
+  flex-shrink: 0;
+  background-color: #aeaeae;
+  border-radius: 10px 10px 0 0;
+  overflow: hidden;
+}
+
+.ImgDiv span {
+  margin-left: 0;
+}
+
+.teamMemberInfo {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 10px 10px;
+  text-overflow: clip;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  height: auto;
+  min-height: 65px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.teamMemberInfo h4 {
+  padding: 5px;
+  font-size: 1.2em;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  margin-bottom: 0;
+}
+
+.teamMemberInner {
+  position: relative;
+  transition: transform 1s;
+  transform-style: preserve-3d;
+  border-radius: 10px;
+  height: auto;
+  width: 100%;
+}
+
+.teamMember:hover .teamMemberInner {
+  transform: rotateY(180deg);
+  outline: none;
+  border-color: #FF8A00;
+}
+
+.teamMember:hover .teamMemberFront {
+  opacity: 0;
+}
+
+.teamMemberBack {
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: 4px 4px 30px rgba(107, 97, 97, 0.8);
+  transform: rotateY(180deg);
+  box-sizing: border-box;
+  padding: 15px;
+}
+
+.knowPara {
+  padding-top: 30px;
+  height: 200px;
+  width: 200px;
+  overflow-y: scroll;
+  scrollbar-width: none;
+  margin-bottom: 10px;
+}
+
+.knowPara::-webkit-scrollbar {
+  display: none;
+}
+
+.knowPara p {
+  margin: 0;
+  padding: 10px;
+}
+
+.teamMemberFront {
+  background-color: var(--primary-blue);
+  z-index: 0;
+  transform: rotateY(0deg);
+  border-radius: 10px;
+  transition: opacity 0.5s ease;
+  height: auto;
+  min-height: 23.5vw;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  backface-visibility: hidden;
+}
+
+.teamMemberBack h5 {
+  font-size: 25px;
+  margin-top: 5px;
+  padding: 0 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.socialLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+}
+
+.socialLinks a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 50px;
+  font-weight: bold;
+  padding: 10px;
+  padding-bottom: 0;
+  margin: 7px;
+}
+
+.socialLinks a:hover {
+  color: #FF8A00;
+  transition: 0.3s ease-in-out;
+}
+
+.knowMoreContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.knowMore {
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+}
+
+.updatebtn {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 55%;
+}
+
+.updatebtn button {
+  border: 1px solid #fff;
+  padding: 5px;
+  border-radius: 5px;
+  font-size: small;
+  background-color: #313131;
+}
+
+.updatebtn button:hover {
+  background-color: rgba(244, 128, 3, 0.84);
+  color: #fff;
+  transition: 0.2s ease-in-out;
+}
+
+.memName {
+  margin-top: 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.branch {
+  margin-top: 1rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.type {
+  margin-top: 0.5rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Responsive styles */
+
+@media (max-width: 1024px) {
   .teamMemberInfo h4 {
-    padding: 10px;
-    font-size: 1.2em;
+    padding-top: 5px;
+    font-size: 1em;
   }
-  
-  .teamMemberInner {
-    transition: transform 1s;
-    transform-style: preserve-3d;
-    border-radius: 10px;
-    height: 100%; //test
-    width: 100%;
+
+  .teamMemberBack h3 {
+    font-size: 15px;
+    margin-top: 10px;
+    margin-bottom: 0;
   }
-  
-  .teamMember:hover .teamMemberInner {
-    transform: rotateY(180deg);
-    outline: none;
-    border-color: #FF8A00;
-  }
-  
-  .teamMember:hover .teamMemberFront {
-    opacity: 0;
-  }
-  
-  .teamMemberBack {
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    position: absolute;
-    top: 0;
-    left: 0;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    background: rgba(0, 0, 0, 0.6);
-    box-shadow: 4px 4px 30px rgba(107, 97, 97, 0.8);
-    transform: rotateY(180deg);
-  }
-  
-  .knowPara {
-    padding-top: 30px;
-    height: 200px;
-    width: 200px;
-    overflow-y: scroll;
-    scrollbar-width: none;
-    margin-bottom: 10px;
-  }
-  
-  .knowPara::-webkit-scrollbar {
-    display: none;
-  }
-  
-  .knowPara p {
-    margin: 0;
-    padding: 10px;
-  }
-  
-  .teamMemberFront {
-    background-color: var(--primary-blue);
-    z-index: 0;
-    transform: rotateY(0deg);
-    border-radius: 10px;
-    transition: opacity 0.5s ease;
-    height: 100%; //test
-    width: 100%;
-  }
-  
-  .teamMemberBack h5 {
-    font-size: 25px;
-    margin-top: 5px;
-    padding: 0 20px;
-  }
-  
-  .socialLinks {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: row;
-  }
-  
+
   .socialLinks a {
-    color: #fff;
-    text-decoration: none;
-    font-size: 50px;
-    font-weight: bold;
-    padding: 10px;
-    padding-bottom: 0;
-    margin: 7px;
+    font-size: 30px;
   }
-  
-  .socialLinks a:hover {
-    color: #FF8A00;
-    transition: 0.3s ease-in-out;
+
+  button {
+    margin-top: 5px;
+    font-size: 1rem;
   }
-  
-  .knowMoreContent {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+
+  .teamMember {
+    height: auto;
+    min-height: 40vw;
+    width: 30vw;
   }
-  
+
+  .teamMemberFront {
+    min-height: 40vw;
+  }
+
+  .ImgDiv {
+    height: 32.8vw;
+  }
+}
+
+@media (max-width: 768px) {
+  .teamMemberInfo h4 {
+    padding-top: 5px;
+    font-size: 0.8em;
+  }
+
+  .teamMemberInfo {
+    padding: 5px 8px 10px;
+  }
+
+  .roleText {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .teamMemberBack h5 {
+    font-size: 18px;
+  }
+
+  .socialLinks a {
+    font-size: 30px;
+  }
+
+  .knowPara {
+    height: 125px;
+    width: 170px;
+    font-size: 10px;
+    padding: 0 5px;
+  }
+
+  .memName {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .memName {
+    margin-top: 1px;
+  }
+
+  .teamMemberInfo h4 {
+    padding-top: 5px;
+  }
+
+  h2 {
+    font-size: 2.5rem;
+  }
+
+  .teamMember {
+    height: auto;
+    min-height: 70vw;
+    width: 60vw;
+    margin-bottom: 10vw;
+  }
+
+  .teamMemberFront {
+    min-height: 70vw;
+  }
+
+  .ImgDiv {
+    height: 57.4vw;
+  }
+
+  .teamMemberInfo {
+    padding: 8px 10px 12px;
+  }
+
+  .roleText {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .teamSection h3 {
+    font-size: 2em;
+  }
+
+  .teamMemberBack h5 {
+    font-size: 16px;
+  }
+
   .knowMore {
-    color: #fff;
     padding: 20px;
-    text-align: center;
   }
-  
-//   button {
-//     color: #FF8A00;
-//     background-color: transparent;
-//     border: none;
-//     cursor: pointer;
-//     margin-top: 10px;
-//     font-size: 1.2em;
-//     font-weight: 500;
-//     margin-bottom: 15px;
-//   }
-  
-  .updatebtn{
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    width: 55%;
+
+  .knowPara {
+    height: 125px;
+    width: 150px;
+    font-size: 10px;
+    padding: 0 10px;
   }
-  
-  .updatebtn button{
-    border: 1px solid #fff;
-    padding: 5px;
-    border-radius: 5px;
-    font-size: small;
-    background-color: #313131;
+
+  .socialLinks a {
+    font-size: 30px;
   }
-  
-  .updatebtn button:hover{
-    background-color: rgba(244, 128, 3, 0.84);
-    color: #fff;
-    transition: 0.2s ease-in-out;
-  }
-  
-  .memName{
-    margin-top:5px;
-  }
-  
-  
-  
-  /* Responsive styles */
-  
-  @media (max-width: 1024px) {
-    .teamMemberInfo h4 {
-      padding-top: 5px;
-    }
-    
-    .teamMemberInfo h4 {
-      font-size: 1em;
-    }
-    .teamMemberBack h3 {
-      font-size: 15px;
-      margin-top: 10px;
-      margin-bottom: 0;
-    }
-    .socialLinks a {
-      font-size: 30px;
-    }
-    button {
-      margin-top: 5px;
-      font-size: 1rem;
-    }
-    .teamMember {
-      height: 40vw;
-      width: 30vw;
-    }
-  }
-  
-  @media (max-width: 768px) {
-    .teamMemberInfo h4 {
-      padding-top: 5px;
-    }
-    .teamMemberInfo h4 {
-      font-size: 0.8em;
-    }
-    .teamMemberBack h5 {
-      font-size: 18px;
-    }
-    .socialLinks a {
-      font-size: 30px;
-    }
-    .knowPara {
-      height: 125px;
-      width: 170px;
-      font-size: 10px;
-      padding: 0 5px;
-    }
-    .memName{
-    margin-top:0px;
-  }
-  }
-  .branch{
-    margin-top: 1rem;
-  }
-  .type{
-    margin-top: 0.5rem;
-  }
-  @media (max-width: 480px) {
-  
-  .memName{
-    margin-top:1px;
-  }
-  
-    .teamMemberInfo h4 {
-      padding-top: 5px;
-    }
-    h2 {
-      font-size: 2.5rem;
-    }
-  
-    .teamMember {
-      height: 70vw;
-      width: 60vw;
-      margin-bottom: 10vw;
-    }
-  
-    .teamSection h3 {
-      font-size: 2em;
-    }
-  
-    .teamMemberBack h5 {
-      font-size: 16px;
-    }
-    .knowMore {
-      padding: 20px;
-    }
-  
-    .knowPara {
-      height: 125px;
-      width: 150px;
-      font-size: 10px;
-      padding: 0 10px;
-    }
-  
-    .socialLinks a {
-      font-size: 30px;
-    }
-  }
+}
