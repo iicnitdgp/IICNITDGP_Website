@@ -611,7 +611,7 @@ exports.getTeamMembers = async (req, res) => {
     } = req.query;
 
     // First, let's see what users we have
-    const allUsers = await User.find({}).select('_id name photo designation type extra isActive');
+    const allUsers = await User.find({}).select('_id name photo designation type extra isActive rank subCategory subCategoryRank')
     console.log('All users in database:', allUsers.length);
     console.log('Sample users:', allUsers.slice(0, 3));
 
@@ -630,10 +630,11 @@ exports.getTeamMembers = async (req, res) => {
     // Execute query - order by rank first (lower rank shows first), falling back
     // to createdAt ascending so users added earlier come first when rank ties/unset
     const users = await User.find(query)
-      .select('_id name photo designation type extra isActive rank')
+      .select('_id name photo designation type extra isActive rank subCategory subCategoryRank')
       .sort({ rank: 1, createdAt: 1 })
       .skip(skip)
-      .limit(parseInt(limit));
+      .limit(parseInt(limit))
+      .lean();
 
     console.log('Filtered users:', users.length);
     console.log('Filtered users sample:', users.slice(0, 2));
