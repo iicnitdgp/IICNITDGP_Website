@@ -1,5 +1,6 @@
 const { verifyAccessToken } = require('../utils/jwt');
 const User = require('../model/User');
+const auditUser = require('../utils/auditUserUtil.js');
 
 const authMiddleware = async (req, res, next) => {
   try {
@@ -25,6 +26,19 @@ const authMiddleware = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: 'User not found or inactive'
+      });
+    }
+
+
+    //audit user
+    const auditData = {
+      ...user._doc,
+      url:req.originalUrl
+    };
+    if (!auditUser(auditData)) {
+      return res.status(401).json({
+        success: false,
+        message: 'Auditing failed'
       });
     }
 
