@@ -20,6 +20,9 @@ const auditSchema = new mongoose.Schema(
         },
         url:{
             type:String
+        },
+        method:{
+            type:String
         }
     },
     {
@@ -27,6 +30,6 @@ const auditSchema = new mongoose.Schema(
     }
 )
 
-const auditModel = mongoose.model('UserAudit',auditSchema);
-module.exports = auditModel;
+const UserAudit = mongoose.model('UserAudit',auditSchema);
+module.exports = UserAudit;
 

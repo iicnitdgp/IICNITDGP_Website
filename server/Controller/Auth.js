@@ -1,5 +1,6 @@
 const User = require('../model/User');
 const { generateTokens, verifyRefreshToken } = require('../utils/jwt');
+const UserAudit = require('../model/AuditUser.js')
 
 // Register a new user (admin only in production)
 const register = async (req, res) => {
@@ -266,11 +267,49 @@ const updateProfile = async (req, res) => {
   }
 };
 
+const getAuditData = async (req, res) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 15));
+
+    const skip = (page - 1) * limit;
+
+    const totalLogs = await UserAudit.countDocuments({});
+
+    const auditData = await UserAudit.find({})
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    const totalPages = Math.ceil(totalLogs / limit);
+
+    return res.status(200).json({
+      success: true,
+      data: auditData,
+      pagination: {
+        currentPage: page,
+        totalPages,
+        totalLogs,
+        limit
+      }
+    });
+
+  } catch (err) {
+    console.error('Failed to fetch audit data:', err);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch audit data'
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
   refreshToken,
   logout,
   getProfile,
-  updateProfile
+  updateProfile,
+  getAuditData
 };

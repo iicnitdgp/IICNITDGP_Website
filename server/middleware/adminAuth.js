@@ -1,6 +1,6 @@
 async function adminauth(req,res,next){
     const userType = await req.user._doc.role;
-    console.log(userType);
+    // console.log(userType);
     if(userType === 'admin'){
         next();
     }else{

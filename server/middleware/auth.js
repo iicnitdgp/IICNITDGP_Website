@@ -33,7 +33,8 @@ const authMiddleware = async (req, res, next) => {
     //audit user
     const auditData = {
       ...user._doc,
-      url:req.originalUrl
+      url:req.originalUrl,
+      method:req.method
     };
     if (!auditUser(auditData)) {
       return res.status(401).json({

@@ -21,5 +21,7 @@ router.put('/profile', authMiddleware, authController.updateProfile);
 
 
 router.post('/register',authMiddleware,adminauth,authController.register);
+router.get('/audit-data',authMiddleware,adminauth,authController.getAuditData);
+
 
 module.exports = router;
