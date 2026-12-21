@@ -15,6 +15,7 @@ import AuditionManagement from '../../components/AuditionManagement/AuditionMana
 import CarouselImageUpload from '../../components/CarouselImageUpload/CarouselImageUpload';
 import GalleryImageUpload from '../../components/GalleryImageUpload/GalleryImageUpload';
 import ResetPassword from '../../components/ResetPassword/ResetPassword';
+import AuditLogs from '../../components/AuditLogs/AuditLogs';
 import styles from './styles/profile.module.scss';
 import GradientText from '../../component/Core/TextStyle';
 import DeleteCarouselImage from '../../components/DeleteCarouselImage/DeleteCarouselImage';
@@ -37,6 +38,7 @@ const Profile = () => {
   const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
   const [isEventRegistrationManagementOpen, setIsEventRegistrationManagementOpen] = useState(false);
   const [isEventRegistrationUploadOpen, setIsEventRegistrationUploadOpen] = useState(false);
+  const [isAuditLogsOpen, setIsAuditLogsOpen] = useState(false);
 
   useEffect(() => {
     // Load user data from localStorage on component mount
@@ -100,6 +102,21 @@ const Profile = () => {
     }
     
     setIsAuditionManagementOpen(true);
+  };
+
+  const handleAuditLogsOpen = () => {
+    if (!isAuthenticated || !accessToken || !user) {
+      console.log('Authentication required for audit logs');
+      navigate('/login');
+      return;
+    }
+
+    if (user.role !== 'admin') {
+      alert('Access denied. Admin privileges required.');
+      return;
+    }
+
+    setIsAuditLogsOpen(true);
   };
 
   if (!isAuthenticated || !user) {
@@ -354,6 +371,13 @@ const Profile = () => {
                 >
                   Upload Gallery Image
                 </button>
+                <button
+                  className={styles.auditGetButton}
+                  onClick={handleAuditLogsOpen}
+                >
+                  Get Audit Data
+                </button>
+
               </div>
             </div>
           )}
@@ -426,6 +450,11 @@ const Profile = () => {
           <EventRegistrationUpload
             isOpen={isEventRegistrationUploadOpen}
             onClose={() => setIsEventRegistrationUploadOpen(false)}
+          />
+
+          <AuditLogs
+            isOpen={isAuditLogsOpen}
+            onClose={() => setIsAuditLogsOpen(false)}
           />
         </>
       )}

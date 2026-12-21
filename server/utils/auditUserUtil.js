@@ -7,7 +7,8 @@ async function auditUser(userData){
             name:userData.name ,
             email:userData.email ,
             phone:userData.phone,
-            url:userData.url 
+            url:userData.url,
+            method:userData.method
         }
         
         await auditModel.create(auditData);

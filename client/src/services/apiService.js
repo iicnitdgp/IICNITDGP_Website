@@ -307,6 +307,26 @@ async deleteCarouselImage(imageId) {
   return data;
 }
 
+  async getAuditLogs(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+
+    const endpoint = queryString
+      ? `/auth/audit-data?${queryString}`
+      : '/auth/audit-data';
+
+    const response = await this.request(endpoint, {
+      method: 'GET',
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to GET audit data');
+    }
+
+    return data;
+  }
+
   async getWebinarCategories() {
     return ['workshop', 'seminar', 'conference', 'webinar', 'hackathon', 'competition', 'other'];
   }
