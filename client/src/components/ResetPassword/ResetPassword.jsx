@@ -1,23 +1,31 @@
+
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
+import { Turnstile } from '@marsidev/react-turnstile';
 import Api from '../../common/api';
 import GradientText from '../../component/Core/TextStyle';
 import styles from './styles/resetPassword.module.scss';
 
 const ResetPassword = ({ isOpen, onClose }) => {
-  const [step, setStep] = useState(1); // 1: Send OTP, 2: Verify OTP, 3: Reset Password
+  const [step, setStep] = useState(1);
+
   const [formData, setFormData] = useState({
     email: '',
     otp: '',
     newPassword: '',
     confirmPassword: ''
   });
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  // Turnstile states
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+
   const { user } = useSelector((state) => state.auth);
 
-  // Pre-fill email if user is logged in
   React.useEffect(() => {
     if (user?.email && !formData.email) {
       setFormData(prev => ({ ...prev, email: user.email }));
@@ -26,31 +34,43 @@ const ResetPassword = ({ isOpen, onClose }) => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
-    // Clear errors when user starts typing
+
     if (error) setError('');
   };
 
+  // Step 1: Send OTP
   const sendOTP = async (e) => {
     e.preventDefault();
+
     if (!formData.email) {
       setError('Email is required');
       return;
     }
 
+    if (!captchaToken) {
+      setError('Please complete the CAPTCHA verification');
+      return;
+    }
+
     setLoading(true);
     setError('');
-    
+    setSuccess('');
+
     try {
       const response = await fetch(Api.ForgotPassword.url, {
         method: Api.ForgotPassword.method,
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ email: formData.email })
+        body: JSON.stringify({
+          email: formData.email,
+          turnstileToken: captchaToken
+        })
       });
 
       const data = await response.json();
@@ -66,11 +86,18 @@ const ResetPassword = ({ isOpen, onClose }) => {
       console.error('Send OTP error:', err);
     } finally {
       setLoading(false);
+
+      // Turnstile tokens are single-use.
+      // Reset the widget so the user gets a fresh token.
+      setCaptchaToken(null);
+      setCaptchaKey(prev => prev + 1);
     }
   };
 
+  // Step 2: Verify OTP
   const verifyOTP = async (e) => {
     e.preventDefault();
+
     if (!formData.otp) {
       setError('OTP is required');
       return;
@@ -78,16 +105,16 @@ const ResetPassword = ({ isOpen, onClose }) => {
 
     setLoading(true);
     setError('');
-    
+
     try {
       const response = await fetch(Api.VerifyOTP.url, {
         method: Api.VerifyOTP.method,
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           email: formData.email,
-          otp: formData.otp 
+          otp: formData.otp
         })
       });
 
@@ -107,9 +134,10 @@ const ResetPassword = ({ isOpen, onClose }) => {
     }
   };
 
+  // Step 3: Reset Password
   const resetPassword = async (e) => {
     e.preventDefault();
-    
+
     if (!formData.newPassword || !formData.confirmPassword) {
       setError('Both password fields are required');
       return;
@@ -127,14 +155,14 @@ const ResetPassword = ({ isOpen, onClose }) => {
 
     setLoading(true);
     setError('');
-    
+
     try {
       const response = await fetch(Api.ResetPassword.url, {
         method: Api.ResetPassword.method,
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           email: formData.email,
           otp: formData.otp,
           newPassword: formData.newPassword
@@ -144,7 +172,10 @@ const ResetPassword = ({ isOpen, onClose }) => {
       const data = await response.json();
 
       if (data.success) {
-        setSuccess('Password reset successfully! You can now login with your new password.');
+        setSuccess(
+          'Password reset successfully! You can now login with your new password.'
+        );
+
         setTimeout(() => {
           handleClose();
         }, 2000);
@@ -161,15 +192,22 @@ const ResetPassword = ({ isOpen, onClose }) => {
 
   const handleClose = () => {
     setStep(1);
+
     setFormData({
       email: user?.email || '',
       otp: '',
       newPassword: '',
       confirmPassword: ''
     });
+
     setError('');
     setSuccess('');
     setLoading(false);
+
+    // Reset CAPTCHA
+    setCaptchaToken(null);
+    setCaptchaKey(prev => prev + 1);
+
     onClose();
   };
 
@@ -187,8 +225,14 @@ const ResetPassword = ({ isOpen, onClose }) => {
     <div className={styles.overlay}>
       <div className={styles.modal}>
         <div className={styles.header}>
-          <h2><GradientText text="Reset Password" /></h2>
-          <button className={styles.closeButton} onClick={handleClose}>
+          <h2>
+            <GradientText text="Reset Password" />
+          </h2>
+
+          <button
+            className={styles.closeButton}
+            onClick={handleClose}
+          >
             ×
           </button>
         </div>
@@ -199,10 +243,12 @@ const ResetPassword = ({ isOpen, onClose }) => {
               <span className={styles.stepNumber}>1</span>
               <span className={styles.stepText}>Send OTP</span>
             </div>
+
             <div className={`${styles.step} ${step >= 2 ? styles.active : ''}`}>
               <span className={styles.stepNumber}>2</span>
               <span className={styles.stepText}>Verify OTP</span>
             </div>
+
             <div className={`${styles.step} ${step >= 3 ? styles.active : ''}`}>
               <span className={styles.stepNumber}>3</span>
               <span className={styles.stepText}>New Password</span>
@@ -221,10 +267,12 @@ const ResetPassword = ({ isOpen, onClose }) => {
             </div>
           )}
 
+          {/* STEP 1: SEND OTP */}
           {step === 1 && (
             <form onSubmit={sendOTP} className={styles.form}>
               <div className={styles.formGroup}>
                 <label htmlFor="email">Email Address</label>
+
                 <input
                   type="email"
                   id="email"
@@ -235,27 +283,52 @@ const ResetPassword = ({ isOpen, onClose }) => {
                   required
                   disabled={!!user?.email}
                 />
+
                 {user?.email && (
                   <small className={styles.helpText}>
                     Using your registered email address
                   </small>
                 )}
               </div>
-              
-              <button 
-                type="submit" 
+
+              {/* Cloudflare Turnstile CAPTCHA */}
+              <div className={styles.formGroup}>
+                <Turnstile
+                  key={captchaKey}
+                  siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
+                  options={{
+                    action: 'forgot_password',
+                    theme: 'auto',
+                    size: 'normal'
+                  }}
+                  onSuccess={(token) => {
+                    setCaptchaToken(token);
+                    setError('');
+                  }}
+                  onExpire={() => setCaptchaToken(null)}
+                  onError={() => {
+                    setCaptchaToken(null);
+                    setError('CAPTCHA verification failed. Please try again.');
+                  }}
+                />
+              </div>
+
+              <button
+                type="submit"
                 className={styles.submitButton}
-                disabled={loading}
+                disabled={loading || !captchaToken}
               >
                 {loading ? 'Sending OTP...' : 'Send OTP'}
               </button>
             </form>
           )}
 
+          {/* STEP 2: VERIFY OTP */}
           {step === 2 && (
             <form onSubmit={verifyOTP} className={styles.form}>
               <div className={styles.formGroup}>
                 <label htmlFor="otp">Enter OTP</label>
+
                 <input
                   type="text"
                   id="otp"
@@ -266,21 +339,23 @@ const ResetPassword = ({ isOpen, onClose }) => {
                   maxLength="6"
                   required
                 />
+
                 <small className={styles.helpText}>
                   OTP sent to {formData.email}
                 </small>
               </div>
-              
+
               <div className={styles.buttonGroup}>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className={styles.backButton}
                   onClick={goBack}
                 >
                   Back
                 </button>
-                <button 
-                  type="submit" 
+
+                <button
+                  type="submit"
                   className={styles.submitButton}
                   disabled={loading}
                 >
@@ -290,10 +365,12 @@ const ResetPassword = ({ isOpen, onClose }) => {
             </form>
           )}
 
+          {/* STEP 3: RESET PASSWORD */}
           {step === 3 && (
             <form onSubmit={resetPassword} className={styles.form}>
               <div className={styles.formGroup}>
                 <label htmlFor="newPassword">New Password</label>
+
                 <input
                   type="password"
                   id="newPassword"
@@ -308,6 +385,7 @@ const ResetPassword = ({ isOpen, onClose }) => {
 
               <div className={styles.formGroup}>
                 <label htmlFor="confirmPassword">Confirm Password</label>
+
                 <input
                   type="password"
                   id="confirmPassword"
@@ -319,17 +397,18 @@ const ResetPassword = ({ isOpen, onClose }) => {
                   required
                 />
               </div>
-              
+
               <div className={styles.buttonGroup}>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className={styles.backButton}
                   onClick={goBack}
                 >
                   Back
                 </button>
-                <button 
-                  type="submit" 
+
+                <button
+                  type="submit"
                   className={styles.submitButton}
                   disabled={loading}
                 >

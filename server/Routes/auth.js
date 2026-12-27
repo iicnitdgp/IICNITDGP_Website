@@ -3,14 +3,15 @@ const router = express.Router();
 const authController = require('../Controller/Auth');
 const userController = require('../Controller/User');
 const authMiddleware = require('../middleware/auth');
-const adminauth = require('../middleware/adminAuth.js')
+const adminauth = require('../middleware/adminAuth.js') 
+const {requireTurnstile} = require('../middleware/turnstile.middleware.js')
 
 // Public routes
-router.post('/login', authController.login);
+router.post('/login',requireTurnstile("login"), authController.login);
 router.post('/refresh-token', authController.refreshToken);
 
 // Password reset routes (public)
-router.post('/forgot-password', userController.forgotPassword);
+router.post('/forgot-password',requireTurnstile("forgot_password"), userController.forgotPassword);
 router.post('/verify-otp', userController.verifyOtp);
 router.post('/reset-password', userController.resetPassword);
 
