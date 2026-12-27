@@ -12,8 +12,8 @@ router.post('/refresh-token', authController.refreshToken);
 
 // Password reset routes (public)
 router.post('/forgot-password',requireTurnstile("forgot_password"), userController.forgotPassword);
-router.post('/verify-otp', userController.verifyOtp);
-router.post('/reset-password', userController.resetPassword);
+router.post('/verify-otp',requireTurnstile('verify_otp'), userController.verifyOtp);
+router.post('/reset-password',requireTurnstile('reset_password'), userController.resetPassword);
 
 // Protected routes (require authentication)
 router.post('/logout', authMiddleware, authController.logout);

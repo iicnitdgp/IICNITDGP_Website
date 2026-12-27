@@ -28,7 +28,10 @@ const ResetPassword = ({ isOpen, onClose }) => {
 
   React.useEffect(() => {
     if (user?.email && !formData.email) {
-      setFormData(prev => ({ ...prev, email: user.email }));
+      setFormData(prev => ({
+        ...prev,
+        email: user.email
+      }));
     }
   }, [user, formData.email]);
 
@@ -43,7 +46,37 @@ const ResetPassword = ({ isOpen, onClose }) => {
     if (error) setError('');
   };
 
-  // Step 1: Send OTP
+  // Reset CAPTCHA after every request or step change
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaKey(prev => prev + 1);
+  };
+
+  // Reusable CAPTCHA component
+  const renderCaptcha = (action) => (
+    <div className={styles.formGroup}>
+      <Turnstile
+        key={`${action}-${captchaKey}`}
+        siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
+        options={{
+          action,
+          theme: 'auto',
+          size: 'normal'
+        }}
+        onSuccess={(token) => {
+          setCaptchaToken(token);
+          setError('');
+        }}
+        onExpire={() => setCaptchaToken(null)}
+        onError={() => {
+          setCaptchaToken(null);
+          setError('CAPTCHA verification failed. Please try again.');
+        }}
+      />
+    </div>
+  );
+
+  // STEP 1: SEND OTP
   const sendOTP = async (e) => {
     e.preventDefault();
 
@@ -86,15 +119,11 @@ const ResetPassword = ({ isOpen, onClose }) => {
       console.error('Send OTP error:', err);
     } finally {
       setLoading(false);
-
-      // Turnstile tokens are single-use.
-      // Reset the widget so the user gets a fresh token.
-      setCaptchaToken(null);
-      setCaptchaKey(prev => prev + 1);
+      resetCaptcha();
     }
   };
 
-  // Step 2: Verify OTP
+  // STEP 2: VERIFY OTP
   const verifyOTP = async (e) => {
     e.preventDefault();
 
@@ -103,8 +132,14 @@ const ResetPassword = ({ isOpen, onClose }) => {
       return;
     }
 
+    if (!captchaToken) {
+      setError('Please complete the CAPTCHA verification');
+      return;
+    }
+
     setLoading(true);
     setError('');
+    setSuccess('');
 
     try {
       const response = await fetch(Api.VerifyOTP.url, {
@@ -114,7 +149,8 @@ const ResetPassword = ({ isOpen, onClose }) => {
         },
         body: JSON.stringify({
           email: formData.email,
-          otp: formData.otp
+          otp: formData.otp,
+          turnstileToken: captchaToken
         })
       });
 
@@ -131,10 +167,11 @@ const ResetPassword = ({ isOpen, onClose }) => {
       console.error('Verify OTP error:', err);
     } finally {
       setLoading(false);
+      resetCaptcha();
     }
   };
 
-  // Step 3: Reset Password
+  // STEP 3: RESET PASSWORD
   const resetPassword = async (e) => {
     e.preventDefault();
 
@@ -153,8 +190,14 @@ const ResetPassword = ({ isOpen, onClose }) => {
       return;
     }
 
+    if (!captchaToken) {
+      setError('Please complete the CAPTCHA verification');
+      return;
+    }
+
     setLoading(true);
     setError('');
+    setSuccess('');
 
     try {
       const response = await fetch(Api.ResetPassword.url, {
@@ -165,7 +208,8 @@ const ResetPassword = ({ isOpen, onClose }) => {
         body: JSON.stringify({
           email: formData.email,
           otp: formData.otp,
-          newPassword: formData.newPassword
+          newPassword: formData.newPassword,
+          turnstileToken: captchaToken
         })
       });
 
@@ -187,9 +231,11 @@ const ResetPassword = ({ isOpen, onClose }) => {
       console.error('Reset password error:', err);
     } finally {
       setLoading(false);
+      resetCaptcha();
     }
   };
 
+  // CLOSE MODAL
   const handleClose = () => {
     setStep(1);
 
@@ -204,18 +250,17 @@ const ResetPassword = ({ isOpen, onClose }) => {
     setSuccess('');
     setLoading(false);
 
-    // Reset CAPTCHA
-    setCaptchaToken(null);
-    setCaptchaKey(prev => prev + 1);
-
+    resetCaptcha();
     onClose();
   };
 
+  // GO BACK
   const goBack = () => {
     if (step > 1) {
       setStep(step - 1);
       setError('');
       setSuccess('');
+      resetCaptcha();
     }
   };
 
@@ -224,6 +269,8 @@ const ResetPassword = ({ isOpen, onClose }) => {
   return (
     <div className={styles.overlay}>
       <div className={styles.modal}>
+
+        {/* HEADER */}
         <div className={styles.header}>
           <h2>
             <GradientText text="Reset Password" />
@@ -238,6 +285,8 @@ const ResetPassword = ({ isOpen, onClose }) => {
         </div>
 
         <div className={styles.content}>
+
+          {/* STEP INDICATOR */}
           <div className={styles.stepIndicator}>
             <div className={`${styles.step} ${step >= 1 ? styles.active : ''}`}>
               <span className={styles.stepNumber}>1</span>
@@ -255,12 +304,14 @@ const ResetPassword = ({ isOpen, onClose }) => {
             </div>
           </div>
 
+          {/* ERROR */}
           {error && (
             <div className={styles.error}>
               <p>{error}</p>
             </div>
           )}
 
+          {/* SUCCESS */}
           {success && (
             <div className={styles.success}>
               <p>{success}</p>
@@ -291,27 +342,7 @@ const ResetPassword = ({ isOpen, onClose }) => {
                 )}
               </div>
 
-              {/* Cloudflare Turnstile CAPTCHA */}
-              <div className={styles.formGroup}>
-                <Turnstile
-                  key={captchaKey}
-                  siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
-                  options={{
-                    action: 'forgot_password',
-                    theme: 'auto',
-                    size: 'normal'
-                  }}
-                  onSuccess={(token) => {
-                    setCaptchaToken(token);
-                    setError('');
-                  }}
-                  onExpire={() => setCaptchaToken(null)}
-                  onError={() => {
-                    setCaptchaToken(null);
-                    setError('CAPTCHA verification failed. Please try again.');
-                  }}
-                />
-              </div>
+              {renderCaptcha('forgot_password')}
 
               <button
                 type="submit"
@@ -345,11 +376,14 @@ const ResetPassword = ({ isOpen, onClose }) => {
                 </small>
               </div>
 
+              {renderCaptcha('verify_otp')}
+
               <div className={styles.buttonGroup}>
                 <button
                   type="button"
                   className={styles.backButton}
                   onClick={goBack}
+                  disabled={loading}
                 >
                   Back
                 </button>
@@ -357,7 +391,7 @@ const ResetPassword = ({ isOpen, onClose }) => {
                 <button
                   type="submit"
                   className={styles.submitButton}
-                  disabled={loading}
+                  disabled={loading || !captchaToken}
                 >
                   {loading ? 'Verifying...' : 'Verify OTP'}
                 </button>
@@ -398,11 +432,14 @@ const ResetPassword = ({ isOpen, onClose }) => {
                 />
               </div>
 
+              {renderCaptcha('reset_password')}
+
               <div className={styles.buttonGroup}>
                 <button
                   type="button"
                   className={styles.backButton}
                   onClick={goBack}
+                  disabled={loading}
                 >
                   Back
                 </button>
@@ -410,13 +447,14 @@ const ResetPassword = ({ isOpen, onClose }) => {
                 <button
                   type="submit"
                   className={styles.submitButton}
-                  disabled={loading}
+                  disabled={loading || !captchaToken}
                 >
                   {loading ? 'Resetting...' : 'Reset Password'}
                 </button>
               </div>
             </form>
           )}
+
         </div>
       </div>
     </div>
